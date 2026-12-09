@@ -1,0 +1,24 @@
+{
+  "name": "car-rental-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Курсовой проект №14 — REST API аренды автомобилей",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "db:migrate": "node --env-file=.env scrips/migrate.js",
+    "db:seed": "node --env-file=.env scrips/seed.js",
+    "admin:create": "node --env-file=.env scrips/create-admin.js",
+    "test": "node --test test/unit/*.test.js",
+    "test:integration": "node --env-file=.env.test --test --test-concurrency=1 test/integration/*.test.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "jsonwebtoken": "9.0.3",
+    "pg": "8.23.1"
+  }
+}

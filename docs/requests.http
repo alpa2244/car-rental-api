@@ -1,0 +1,116 @@
+# Можно читать как примеры HTTP или использовать необязательное расширение REST Client.
+# Для проверки достаточно curl или любого уже установленного HTTP-клиента.
+@base = http://localhost:3000/api
+@token = ВСТАВЬТЕ_JWT_ПОЛЬЗОВАТЕЛЯ
+@adminToken = ВСТАВЬТЕ_JWT_АДМИНИСТРАТОРА
+
+### Регистрация
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Анна","email":"anna@example.com","password":"My-password-123"}
+
+### Вход пользователя
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"anna@example.com","password":"My-password-123"}
+
+### Вход admin: замените реквизитами из своего .env
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"admin@example.com","password":"ВАШ_ПАРОЛЬ_ADMIN"}
+
+### Профиль
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### Категории
+GET {{base}}/categories
+
+### Категория
+GET {{base}}/categories/1
+
+### Новая категория
+POST {{base}}/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"name":"Премиум"}
+
+### Каталог
+GET {{base}}/cars?limit=20&offset=0&categoryId=1
+
+### Одна машина и категория (JOIN)
+GET {{base}}/cars/1
+
+### Создание машины
+POST {{base}}/cars
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"categoryId":1,"brand":"Kia","model":"Rio","plateNumber":"DEMO001","year":2024,"dailyRate":15000}
+
+### Изменение машины: ID замените ID созданной машины
+PATCH {{base}}/cars/4
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"dailyRate":16000}
+
+### Удаление машины без истории
+DELETE {{base}}/cars/4
+Authorization: Bearer {{adminToken}}
+
+### Аренда: даты должны быть в будущем
+POST {{base}}/rentals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"carId":1,"startDate":"2040-01-01","endDate":"2040-01-04"}
+
+### Повтор предыдущего запроса даст 409
+POST {{base}}/rentals
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"carId":1,"startDate":"2040-01-02","endDate":"2040-01-03"}
+
+### Свои договоры
+GET {{base}}/rentals
+Authorization: Bearer {{token}}
+
+### Все договоры (admin)
+GET {{base}}/rentals
+Authorization: Bearer {{adminToken}}
+
+### Договор и связанные данные
+GET {{base}}/rentals/1
+Authorization: Bearer {{token}}
+
+### Отмена
+PATCH {{base}}/rentals/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"cancelled"}
+
+### 401 без токена
+GET {{base}}/auth/me
+
+### 403 для user
+POST {{base}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Недоступно пользователю"}
+
+### 400 попытка назначить admin
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"X","email":"x@example.com","password":"My-password-123","role":"admin"}
+
+### 404
+GET {{base}}/cars/999999
